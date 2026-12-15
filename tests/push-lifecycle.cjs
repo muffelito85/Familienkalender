@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const code=fs.readFileSync(__dirname+'/../push.js','utf8');
 async function scenario({sub=true,preference=null,permission='granted',fail=false}={}){
  const events={},messages=[],rows=[],counts={subscribe:0,unsubscribe:0,request:0,delete:0};
- const buttons=Object.fromEntries(['pushRegister','pushUnregister','pushStatus'].map(id=>[id,{addEventListener:(name,fn)=>events[id]=fn}]));
+ const buttons=Object.fromEntries(["pushRegister","pushUnregister","pushStatus","pushTest"].map(id=>[id,{addEventListener:(name,fn)=>events[id]=fn}]));
  let uid='daniel',current=sub?subscription():null,stored=preference;
  function subscription(){return {options:{},toJSON:()=>({endpoint:'https://push.example/device',keys:{p256dh:'key',auth:'auth'}}),unsubscribe:async()=>{counts.unsubscribe++;current=null;return true;}};}
  const document={hidden:false,getElementById:id=>buttons[id],addEventListener:(name,fn)=>events[name]=fn};

@@ -6,6 +6,9 @@
  const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:1});
  const date=d=>d.split('-').reverse().join('.');
  const labels={planned:'Geplant',taken:'Genommen',cancelled:'Storniert'};
+ const kinds={vacation:'Urlaub',overtime:'Überstundenfrei',special:'Sonderurlaub',comp:'Freizeitausgleich',sick:'Krank',other:'Sonstiger freier Tag'};
+ const symbols={vacation:'🌴',overtime:'⏱',special:'☆',comp:'↔',sick:'✚',other:'☀'};
+ const caption=e=>[kinds[e.absence_kind]||'Urlaub',e.title].filter(Boolean).join(' · ');
  let people=[],accounts=[],entries=[],active=null,activeRole=null,request=0,channel=null,loading=false,reloadQueued=false,ready=false,edit=null,accountEdit=null,saving=false;
  let year=Number(new Intl.DateTimeFormat('en',{timeZone:'Europe/Berlin',year:'numeric'}).format(new Date()));
  const uid=()=>window.sessionUser?.id||null,adult=()=>['admin','adult'].includes(window.userRole);
@@ -29,14 +32,17 @@
  <label>Zusätzliche freie Tage im Kontojahr (optional)<textarea id="vacationExtraHolidays" rows="2" placeholder="JJJJ-MM-TT, ein Datum pro Zeile"></textarea></label>
  <p class="empty">Arbeitsort statt Wohnort auswählen. Regionale Feiertage bitte prüfen. Heiligabend und Silvester sind ohne zusätzliche Vereinbarung normale Arbeitstage. Ein Übertrag wird bewusst eingetragen, nicht automatisch fortgeschrieben.</p>
  <div class="vacationButtons"><button class="btn" type="submit">Konto speichern</button><button class="btn sec" id="vacationAccountCancel" type="button">Schließen</button></div></form></details>
- <details id="vacationEntryEditor" class="vacationEditor"><summary>Urlaub eintragen</summary><form id="vacationEntryForm" class="vacationForm">
+ <details id="vacationEntryEditor" class="vacationEditor"><summary>Abwesenheit eintragen</summary><form id="vacationEntryForm" class="vacationForm">
  <label>Person<select id="vacationPerson" required></select></label><p class="empty">Du kannst deinen eigenen Urlaub verwalten. Der Urlaub der anderen Person ist für die Familie sichtbar.</p>
  <div class="vacationColumns"><label>Startdatum<input id="vacationStart" type="date" min="2025-01-01" max="2100-12-31" required></label><label>Enddatum<input id="vacationEnd" type="date" min="2025-01-01" max="2100-12-31" required></label></div>
+ <label>Art der Abwesenheit<select id="absenceKind">${Object.entries(kinds).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')}</select></label>
+ <label class="chk"><input type="checkbox" id="deductDays" checked>Vom Urlaubskonto abziehen</label>
+ <p class="empty">Die Art der Abwesenheit ist für die Familie sichtbar.</p>
  <label>Status<select id="vacationStatus"><option value="planned">Geplant</option><option value="taken">Genommen</option><option value="cancelled">Storniert</option></select></label>
  <label>Halbe Urlaubstage (optional)<textarea id="vacationHalves" rows="2" placeholder="JJJJ-MM-TT, ein Datum pro Zeile"></textarea></label>
  <p class="empty">Jedes angegebene Datum zählt als ½ Tag, sofern es ein Arbeitstag und kein Feiertag ist. Ein einzelner halber Tag: Start- und Enddatum gleich setzen.</p>
  <label>Titel (optional)<input id="vacationTitle" maxlength="120" placeholder="Zum Beispiel: Sommerurlaub"></label><label>Notiz (optional, für die Familie sichtbar)<textarea id="vacationNote" maxlength="2000" rows="3"></textarea></label>
- <p id="vacationPreview" class="vacationPreview" aria-live="polite"></p><div class="vacationButtons"><button class="btn" id="vacationSave" type="submit">Urlaub speichern</button><button class="btn sec" id="vacationEntryCancel" type="button">Abbrechen</button></div>
+ <p id="vacationPreview" class="vacationPreview" aria-live="polite"></p><div class="vacationButtons"><button class="btn" id="vacationSave" type="submit">Abwesenheit speichern</button><button class="btn sec" id="vacationEntryCancel" type="button">Abbrechen</button></div>
  </form></details><details id="vacationListSection" class="vacationEditor"><summary>Urlaubsliste <span id="vacationListCount"></span></summary><div class="vacationListContent"><div class="vacationListHeader"><label><input id="vacationShowCancelled" type="checkbox"> Stornierte zeigen</label></div><div id="vacationList"></div></div></details>`;
  for(let y=Math.max(2025,year-2);y<=Math.min(2100,year+10);y++)$('vacationYear').add(new Option(String(y),String(y)));
  $('vacationYear').value=String(year);
@@ -54,13 +60,21 @@
   $('vacationAssumption').checked=!!l.assumption;$('vacationAugsburg').checked=!!l.augsburg;$('vacationCorpus').checked=!!l.corpus_christi;
   $('vacationExtraHolidays').value=(l.additional_holidays||[]).join('\n');locationFields();
  }
- function resetEntry(){edit=null;$('vacationEntryForm').reset();$('vacationPerson').value=uid()||'';$('vacationSave').textContent='Urlaub speichern';preview();}
+ $('absenceKind').onchange=()=>{
+  $('deductDays').checked=$('absenceKind').value==='vacation';
+  preview();
+ };
+ function resetEntry(){edit=null;$('vacationEntryForm').reset();$('vacationPerson').value=uid()||'';$('vacationSave').textContent='Abwesenheit speichern';preview();}
  function payload(){
   const start=$('vacationStart').value,end=$('vacationEnd').value||start;C.days(start,end);
-  const halves=dates($('vacationHalves').value);if(halves.some(d=>d<start||d>end))throw Error('Halbe Tage müssen im Urlaubszeitraum liegen.');
-  return {family_id:window.familyId,user_id:$('vacationPerson').value,start_date:start,end_date:end,status:$('vacationStatus').value,title:$('vacationTitle').value.trim(),note:$('vacationNote').value.trim(),half_day_information:Object.fromEntries(halves.map(d=>[d,0.5]))};
+  const halves=$('deductDays').checked?dates($('vacationHalves').value):[];if(halves.some(d=>d<start||d>end))throw Error('Halbe Tage müssen im Urlaubszeitraum liegen.');
+  return {family_id:window.familyId,user_id:$('vacationPerson').value,start_date:start,end_date:end,absence_kind:$('absenceKind').value,deduct_days:$('deductDays').checked,status:$('vacationStatus').value,title:$('vacationTitle').value.trim(),note:$('vacationNote').value.trim(),half_day_information:Object.fromEntries(halves.map(d=>[d,0.5]))};
  }
  function preview(){
+  const free=!$('deductDays').checked;
+  const halfField=$('vacationHalves').parentElement;
+  halfField.hidden=halfField.nextElementSibling.hidden=free;
+  if(free){$('vacationPreview').textContent='0 Tage Abzug · Resturlaub bleibt unverändert';return;}
   try{const e=payload(),years=[...new Set(C.days(e.start_date,e.end_date).map(d=>Number(d.slice(0,4))))];
    $('vacationPreview').textContent=e.status==='cancelled'?'Storniert · keine Abbuchung':years.map(y=>y+': '+fmt(C.entryDays(e,y,account(e.user_id,y)))+' Urlaubstage').join(' · ');
   }catch(e){$('vacationPreview').textContent=$('vacationStart').value?error(e):'Zeitraum auswählen, um die Urlaubstage zu berechnen.';}
@@ -81,9 +95,9 @@
   const visible=entries.filter(e=>e.start_date<=year+'-12-31'&&e.end_date>=year+'-01-01'&&(e.status!=='cancelled'||$('vacationShowCancelled').checked));
   $('vacationListCount').textContent='('+visible.length+')';
   for(const e of visible.sort((a,b)=>a.start_date.localeCompare(b.start_date)||a.user_id.localeCompare(b.user_id))){
-   const row=document.createElement('article');row.className='vacationListItem';row.style.setProperty('--vacation-person',color(e.user_id));
-   row.innerHTML=`<div><strong>${esc(name(e.user_id))} · ${esc(e.title||'Urlaub')}</strong><p>${date(e.start_date)} – ${date(e.end_date)} <span class="vacationStatus">${labels[e.status]}</span></p></div>`;
-   if(adult()){const text=document.createElement('p');text.className='empty';const a=account(e.user_id,year);text.textContent=e.status==='cancelled'?'Keine Abbuchung':a?fmt(C.entryDays(e,year,a))+' Tage in '+year:'Tageszahl offen · Konto '+year+' fehlt';row.append(text);}
+   const row=document.createElement('article');row.className='vacationListItem';row.dataset.kind=e.absence_kind||'vacation';row.style.setProperty('--vacation-person',color(e.user_id));
+   row.innerHTML=`<div><strong>${esc(name(e.user_id))} · ${esc(caption(e))}</strong><p>${date(e.start_date)} – ${date(e.end_date)} <span class="vacationStatus">${labels[e.status]}</span></p></div>`;
+   if(adult()){const text=document.createElement('p');text.className='empty';const a=account(e.user_id,year);text.textContent=e.status==='cancelled'?'Keine Abbuchung':e.deduct_days===false?'0 Tage Abzug':a?fmt(C.entryDays(e,year,a))+' Tage in '+year:'Tageszahl offen · Konto '+year+' fehlt';row.append(text);}
    if(e.note){const note=document.createElement('p');note.className='vacationNote';note.textContent=e.note;row.append(note);}
    if(e.user_id===uid()&&adult()){const b=document.createElement('button');b.className='btn sec';b.type='button';b.textContent='Bearbeiten';b.onclick=()=>openEntry(e);row.append(b);}
    list.append(row);
@@ -91,7 +105,7 @@
   if(!visible.length){const p=document.createElement('p');p.className='empty';p.textContent='Noch keine Urlaubszeiträume in '+year+'.';list.append(p);}
   preview();
  }
- function openEntry(e){edit=e;$('vacationEntryEditor').open=true;$('vacationPerson').value=e.user_id;$('vacationStart').value=e.start_date;$('vacationEnd').value=e.end_date;$('vacationStatus').value=e.status;$('vacationTitle').value=e.title||'';$('vacationNote').value=e.note||'';$('vacationHalves').value=Object.keys(e.half_day_information||{}).join('\n');$('vacationSave').textContent='Änderungen speichern';preview();$('vacationEntryEditor').scrollIntoView({behavior:'smooth',block:'start'});}
+ function openEntry(e){edit=e;$('absenceKind').value=e.absence_kind||'vacation';$('deductDays').checked=e.deduct_days!==false;$('vacationEntryEditor').open=true;$('vacationPerson').value=e.user_id;$('vacationStart').value=e.start_date;$('vacationEnd').value=e.end_date;$('vacationStatus').value=e.status;$('vacationTitle').value=e.title||'';$('vacationNote').value=e.note||'';$('vacationHalves').value=Object.keys(e.half_day_information||{}).join('\n');$('vacationSave').textContent='Änderungen speichern';preview();$('vacationEntryEditor').scrollIntoView({behavior:'smooth',block:'start'});}
  async function read(table){const all=[];for(let from=0;from<10000;from+=1000){const r=await window.sb.from(table).select('*').eq('family_id',window.familyId).order('id').range(from,from+999);if(r.error)throw r.error;all.push(...r.data);if(r.data.length<1000)return all;}throw Error('Zu viele Urlaubsdaten. Bitte Support kontaktieren.');}
  async function load(){
   if(!active)return;if(loading){reloadQueued=true;return;}loading=true;const token=++request,who=active;
@@ -116,7 +130,7 @@
    const data=payload();if(data.user_id!==who||!adult())throw Error('Du kannst nur deinen eigenen Urlaub bearbeiten.');
    if(C.overlap({...data,id:edit?.id},entries))throw Error('Der Zeitraum überschneidet sich mit deinem bestehenden Urlaub. Bitte diesen bearbeiten.');
    if(data.status!=='cancelled')for(const y of new Set(C.days(data.start_date,data.end_date).map(d=>Number(d.slice(0,4)))))C.entryDays(data,y,account(who,y));
-   busy(true);await write('vacation_entries',data,edit);if(uid()!==who)return;resetEntry();$('vacationEntryEditor').open=false;await load();message('Urlaub gespeichert.');
+   busy(true);await write('vacation_entries',data,edit);if(uid()!==who)return;resetEntry();$('vacationEntryEditor').open=false;await load();message('Abwesenheit gespeichert.');
   }catch(e){message('Speichern fehlgeschlagen: '+error(e));}finally{busy(false);}
  };
  $('vacationAccountForm').onsubmit=async event=>{
@@ -140,10 +154,10 @@
  const originalEvents=window.evs;
  window.evs=function(day){
   const result=originalEvents(day);if(!active)return result;
-  return result.concat(entries.filter(e=>e.status!=='cancelled'&&e.start_date<=day&&e.end_date>=day&&window.eventScope!=='private'&&window.filter[person(e.user_id)?.role==='admin'?'daniel':'caro']!==false).map(e=>({id:'vacation-'+e.id,title:'🌴 '+name(e.user_id)+' · '+(e.title||'Urlaub'),start:e.start_date,end:e.end_date,allDay:true,st:'',et:'',ms:[person(e.user_id)?.role==='admin'?'daniel':'caro'],rep:'none',note:e.note||'',calendarReadOnly:true,vacationSource:e.id,vacationUser:e.user_id})));
+  return result.concat(entries.filter(e=>e.status!=='cancelled'&&e.start_date<=day&&e.end_date>=day&&window.eventScope!=='private'&&window.filter[person(e.user_id)?.role==='admin'?'daniel':'caro']!==false).map(e=>({id:'vacation-'+e.id,title:(symbols[e.absence_kind]||'🌴')+' '+name(e.user_id)+' · '+caption(e),start:e.start_date,end:e.end_date,allDay:true,st:'',et:'',ms:[person(e.user_id)?.role==='admin'?'daniel':'caro'],rep:'none',note:e.note||'',calendarReadOnly:true,vacationSource:e.id,vacationUser:e.user_id})));
  };
  const originalRow=window.evRow;
- window.evRow=function(e){const row=originalRow(e);if(e.vacationSource){const bar=row.querySelector('.bar2');if(bar)bar.style.background=color(e.vacationUser);row.classList.add('vacationCalendarRow');row.onclick=()=>{window.familySwitch('vacation');const current=entries.find(x=>x.id===e.vacationSource);if(current?.user_id===uid()&&adult())openEntry(current);};row.setAttribute('aria-label',e.title+' · '+date(e.start)+' bis '+date(e.end));}return row;};
+ window.evRow=function(e,compact){const row=originalRow(e,compact);if(e.vacationSource){const bar=row.querySelector('.bar2');if(bar)bar.style.background=color(e.vacationUser);row.classList.add('vacationCalendarRow');row.onclick=()=>{window.familySwitch('vacation');const current=entries.find(x=>x.id===e.vacationSource);if(current?.user_id===uid()&&adult())openEntry(current);};row.setAttribute('aria-label',e.title+' · '+date(e.start)+' bis '+date(e.end));}return row;};
  function checkSession(){
   const next=window.store&&uid()?uid():null;if(next===active&&window.userRole===activeRole)return;
   request++;loading=false;ready=false;active=next;activeRole=window.userRole;people=[];accounts=[];entries=[];edit=null;accountEdit=null;

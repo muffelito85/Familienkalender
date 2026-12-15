@@ -37,3 +37,7 @@ for(const state of Object.keys(C.STATES))assert(C.holidays(2026,{state}).has('20
 // No drift through DST or across differently configured years.
 assert.equal(count(entry('2026-03-27','2026-03-30')),2);assert.equal(count(entry('2026-10-23','2026-10-26')),2);
 console.log('PASS: vacation arithmetic: 30/8/7/15, carryover, weekend/holidays/regions, half days, workweeks, year split, overlap/cancel/edit, separate users, leap years/DST, all 16 states.');
+const freeDays=entry('2028-01-01','2028-01-03',{absence_kind:'overtime',deduct_days:false});
+assert.equal(C.entryDays(freeDays,2028,null),0);
+assert.equal(C.totals(account(),[{...e,deduct_days:false},p]).available,23);
+assert.equal(C.totals(account(),[{...e,absence_kind:'overtime',deduct_days:true}]).available,22);

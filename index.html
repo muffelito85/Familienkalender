@@ -351,9 +351,11 @@ linear-gradient(165deg,#3b407d 0%,#6e5598 52%,#e395a6 100%);padding:20px 17px 25
 .anniversaryDateLabel{align-self:center;font-size:13px;font-weight:650;flex:0 0 auto}
 #anniversaryList .familyItem button[aria-label="Eintrag bearbeiten"]{margin-left:auto}
 </style>
-<link rel="stylesheet" href="ui-modern.css?v=18">
+<link rel="stylesheet" href="ui-modern.css?v=26">
 <style>#eventLegacyReminder[hidden],#taskLegacyReminder[hidden]{display:none!important}@media(max-width:440px){#formPanel .row:has(#reminder){grid-template-columns:1fr}}</style>
-<link rel="stylesheet" href="vacation.css?v=23">
+<link rel="stylesheet" href="vacation.css?v=28">
+<link id="modernLayout" rel="stylesheet" href="layout.css" media="not all">
+<link rel="stylesheet" href="designs.css?v=28">
 </head>
 <body>
 <div class="wrap">
@@ -407,14 +409,16 @@ linear-gradient(165deg,#3b407d 0%,#6e5598 52%,#e395a6 100%);padding:20px 17px 25
 
 <section id="familyHome" class="familyPage" aria-label="Startseite">
  <div id="homeHero" class="homeHero" data-scene="sunset">
+  <div id="posterDate"></div>
   <div class="heroBrand">MEHR ZEIT FÜREINANDER</div>
   <h2 id="homeGreeting">Hallo zusammen 👋</h2>
   <p id="homeDate"></p>
   <div id="homeAvatars" class="homeAvatars" aria-label="Familienmitglieder"></div>
  </div>
- <div class="homeSectionTitle"><h2>Euer Tag im Überblick</h2><button id="homeAllEvents" type="button">Alle Termine →</button></div>
+ <nav id="weekStrip" aria-label="Aktuelle Woche"></nav>
+ <div class="homeSectionTitle"><h2>Heute</h2><button id="homeAllEvents" type="button">Alle Termine →</button></div>
  <div class="homeAgenda" id="homeAgenda"></div>
- <div class="homeActions"><button class="btn" type="button" id="homeNewEvent"><span class="actionIcon" aria-hidden="true"></span>Termin erstellen</button><button class="btn sec" type="button" id="homeNewTask"><span class="actionIcon" aria-hidden="true"></span>Aufgabe hinzufügen</button></div>
+ <div class="homeActions"><button class="btn" type="button" id="homeNewEvent"><span class="actionIcon" aria-hidden="true"></span>Termin erstellen</button><button class="btn sec" type="button" id="homeNewTask"><span class="actionIcon" aria-hidden="true"></span>Aufgabe anlegen</button></div>
  <div class="homeQuick">
   <button type="button" class="homeTile" data-go="tasks"><span class="tileIcon">☑️</span><strong>Aufgaben</strong><small id="homeTasksCount">Offene Aufgaben</small></button>
   <button type="button" class="homeTile" data-go="shopping"><span class="tileIcon">🛒</span><strong>Einkaufsliste</strong><small id="homeShoppingCount">Artikel</small></button>
@@ -456,6 +460,7 @@ linear-gradient(165deg,#3b407d 0%,#6e5598 52%,#e395a6 100%);padding:20px 17px 25
 </section>
 <section id="familyMore" class="familyPage panel" aria-label="Mehr">
  <div class="sectionHead"><span>⚙</span><div><h2>Einstellungen</h2><small>Design, Familie und Kalender</small></div></div>
+ <section id="designPicker"><h2>Erscheinungsbild</h2><div id="lookChoices"></div><p role="status" id="lookInfo"></p></section>
  <div class="settingsGroupTitle">Familie &amp; Termine</div>
  <h2>Geburtstage &amp; Jahrestage</h2>
  <form id="anniversaryForm" class="familyForm">
@@ -473,14 +478,15 @@ linear-gradient(165deg,#3b407d 0%,#6e5598 52%,#e395a6 100%);padding:20px 17px 25
   <p style="margin:0 0 8px">Push-Nachrichten auf diesem Android-Gerät</p>
   <button id="pushRegister" class="btn" type="button">Benachrichtigungen aktivieren</button>
   <button id="pushUnregister" class="btn" type="button" style="margin-top:8px;background:#666">Dieses Gerät abmelden</button>
+  <button type="button" class="btn sec" id="pushTest" style="margin-top:8px">Testnachricht an dieses Gerät</button>
   <p id="pushStatus" role="status" aria-live="polite" style="font-size:13px;overflow-wrap:anywhere">Push-Status wird geprüft …</p>
   <small>Registriere jedes Gerät, auf dem du Erinnerungen erhalten möchtest.</small>
  </div>
  <div class="settingsGroupTitle">Design &amp; Darstellung</div>
  <h2 style="margin-top:22px">Darstellung</h2>
- <label for="familyTheme">Design</label>
+ <label for="familyTheme">Classic · Helligkeit</label>
  <select id="familyTheme"><option value="light">Hell</option><option value="dark">Dunkel</option></select>
- <label for="familyAccent">Akzentfarbe</label>
+ <label for="familyAccent">Classic · Akzentfarbe</label>
  <input id="familyAccent" type="color" value="#d9622b" style="height:46px">
  <button id="savePrefs" class="btn" type="button" style="margin-top:8px">Einstellungen speichern</button>
 </section>
@@ -566,7 +572,7 @@ function timeLabel(e){
   return t;
 }
 var REP={daily:"täglich",weekly:"wöchentlich",monthly:"monatlich",yearly:"jährlich"};
-function evRow(e){
+function evRow(e,compact){
   var r=document.createElement("div");r.className="ev";
   var bar=document.createElement("div");bar.className="bar2";
   var cs=e.ms.map(function(m){return mem(m).color});
@@ -580,6 +586,12 @@ function evRow(e){
   if(reminders.length)parts.push("🔔 "+reminders.map(function(v){return ({15:"15 Min.",30:"30 Min.",60:"1 Std.",1440:"1 Tag",10080:"1 Woche"}[v]||v+" Min.")+" vorher";}).join(", "));
   else if(e.legacy_due_notification&&e.allDay)parts.push("🔔 Am Termintag um 09:00 Uhr");
   if(e.note)parts.push(e.note);
+  if(compact && !e.allDay && e.st && e.start===e.end){
+    var times=document.createElement('div');times.className='scheduleTime';
+    times.textContent=e.st;
+    if(e.et){var endTime=document.createElement('small');endTime.textContent=e.et;times.appendChild(endTime);}
+    r.appendChild(times);parts.shift();
+  }
   sm.textContent=parts.filter(Boolean).join(" · ");
   t.appendChild(b);t.appendChild(document.createElement("br"));t.appendChild(sm);
   r.appendChild(bar);r.appendChild(t);
@@ -801,6 +813,8 @@ document.querySelectorAll('#familyNav button').forEach(function(b){b.onclick=fun
 // Family Modern: home dashboard, no new database tables required.
 function homeRender(){
  var now=new Date(),k=iso(now);
+ if(window.posterDay)window.posterDay(now);
+ if(window.drawFamilyWeek)window.drawFamilyWeek(now);
  $('homeDate').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  var hour=now.getHours();
  var greeting=hour<11?'Guten Morgen':hour<18?'Hallo':'Guten Abend';
@@ -828,7 +842,7 @@ function homeRender(){
  });
  var agenda=$('homeAgenda');agenda.replaceChildren();var entries=evs(k);
  if(!entries.length){var empty=document.createElement('div');empty.className='homeEmpty';empty.textContent='Heute stehen keine Termine an.';agenda.appendChild(empty);}
- else entries.slice(0,5).forEach(function(e){agenda.appendChild(evRow(e));});
+ else entries.slice(0,5).forEach(function(e){agenda.appendChild(evRow(e,!!document.documentElement.dataset.look));});
  var tasks=(familyData.tasks||[]).filter(function(x){return !x.completed}).length;
  var shopping=(familyData.shopping_items||[]).filter(function(x){return !x.completed}).length;
  $('homeTasksCount').textContent=tasks+' offen';$('homeShoppingCount').textContent=shopping+' Artikel';
@@ -1037,8 +1051,8 @@ evs=function(k){
  return result.concat(extra);
 };
 var originalHolidayEvRow=evRow;
-evRow=function(e){
- var row=originalHolidayEvRow(e);
+evRow=function(e,compact){
+ var row=originalHolidayEvRow(e,compact);
  if(e.calendarReadOnly){var bar=row.querySelector('.bar2');if(bar)bar.style.background=e.calendarType==='vacation'?'#e0559a':'#d9622b';row.onclick=null;row.style.cursor='default';row.setAttribute('aria-label',e.title+' (Information, nicht bearbeitbar)');}
  return row;
 };
@@ -1121,7 +1135,7 @@ $('attachmentUpload').onclick=async function(){
 
 locked('Bitte anmelden');familySwitch('home');setup();
 </script>
-<script>if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js?v=23").catch(console.warn);</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./service-worker.js?v=28").catch(console.warn);</script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  var add=document.getElementById('calendarQuickAdd');
@@ -1267,9 +1281,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   new MutationObserver(syncSystemBars).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
-<script src="push.js?v=21"></script>
-<script src="ui-modern.js?v=18"></script>
-<script src="vacation-core.js?v=22"></script>
-<script src="vacation.js?v=23"></script>
+<script src="push.js?v=28"></script>
+<script src="ui-modern.js?v=26"></script>
+<script src="vacation-core.js?v=28"></script>
+<script src="vacation.js?v=28"></script>
+<script src="designs.js?v=28"></script>
 </body>
 </html>

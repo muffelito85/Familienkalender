@@ -27,7 +27,7 @@
   return map;
  }
  function entryDays(entry,year,account){
-  if(entry.status==='cancelled')return 0;
+  if(entry.status==='cancelled'||entry.deduct_days===false)return 0;
   if(!account)throw Error('Urlaubskonto für '+year+' fehlt.');
   const h=holidays(year,account.work_location),week=account.workweek||[],halves=entry.half_day_information||{};
   return days(entry.start_date,entry.end_date).filter(d=>Number(d.slice(0,4))===Number(year)).reduce((n,d)=>{const wd=new Date(d+'T12:00Z').getUTCDay()||7;return n+(!week.includes(wd)||h.has(d)?0:halves[d]===0.5?0.5:1);},0);

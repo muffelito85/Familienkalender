@@ -1,0 +1,213 @@
+#weekStrip,#posterDate{display:none}
+#designPicker{margin:20px 0}
+#lookChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+#lookChoices button{font:600 14px system-ui;min-width:0;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:5px 5px 9px}
+#lookChoices button::before{display:block;content:"15";font:600 28px/64px system-ui;text-align:left;padding-left:14px;background:var(--sample,#eaeaf6);color:var(--sample-text,#22243a);border-radius:12px;margin-bottom:6px}
+#lookChoices button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+#lookChoices button[aria-pressed=true]::after{content:" ✓"}
+[data-name=Cinematic]{--sample:linear-gradient(#0003,#0006),url(bergsee.jpg) center/cover;--sample-text:white}
+[data-name=Aura]{--sample:linear-gradient(140deg,#aebcff,#ffdedf,#cab7ff)}
+[data-name=Bento]{--sample:linear-gradient(90deg,#ffdf55 49%,#fff 49% 51%,#aae1ff 51%)}
+[data-name=Paper]{--sample:repeating-linear-gradient(#fff7df 0 14px,#dbd6bc 14px 15px)}
+[data-name=Neon]{--sample:radial-gradient(circle at 85% 50%,#00252d 20%,cyan 22%,#000 26%);--sample-text:#fff}
+[data-name=Japandi]{--sample:url(berge.svg) center/cover}
+#lookInfo{font-size:13px;color:var(--muted)}
+:root[data-look] #familyHome #weekStrip{display:grid}
+:root[data-look] #homeHero{background:transparent!important;color:var(--text)!important;border:0;box-shadow:none}
+:root[data-look] #familyHome #homeHero::before{display:none}
+:root[data-look] .wrap[data-page=home] .appHeader,:root[data-look] #homeHero #homeAvatars .homeAvatar,:root[data-look] #homeHero #homeDate{color:var(--text);text-shadow:none}
+:root[data-look] .wrap[data-page=home] #modernSettings{color:var(--text)!important;background:var(--card)!important}
+:root[data-look] body{background:transparent}
+:root[data-look]{background:var(--bg);min-height:100%;--ui-soft:color-mix(in srgb,var(--card),var(--accent) 15%);--ui-accent:var(--accent);--accent:var(--tone)!important;--line:color-mix(in srgb,var(--text) 15%,transparent);--muted:color-mix(in srgb,var(--text) 76%,var(--bg))}
+:root[data-look] :is(#familyNav,.homeAgenda,.panel,#monthView,.homeTile,#weekStrip,.familyItem,.ev,.familyForm,.taskComposer,.vacationEditor,#authCard){background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-look] :is(.homeAgenda .ev,.upcomingRow .ev,#familyNav button:not(.active)){background:transparent!important;color:var(--text)!important}
+:root[data-look] :is(.homeSectionTitle button,.homeTile small,#familyNav button:not(.active),.homeAgenda small,#lookInfo){color:var(--muted)!important}
+:root[data-look] :is(#weekStrip button[aria-current],#homeNewEvent,#familyNav button.active,.btn:not(.sec,.del),.day.sel){background:var(--tone)!important;color:var(--on,#fff)!important}
+:root[data-look] :is(#homeNewTask,.btn.sec,.bar button){background:var(--ui-soft)!important;color:var(--text)!important}
+:root[data-look] :is(input:not([type=checkbox],[type=radio]),select,textarea,option){background:var(--bg)!important;color:var(--text)!important}
+:root[data-look] :is(#familyNav,.homeAgenda,#monthView,.panel,#weekStrip,.homeTile){backdrop-filter:blur(20px)}
+:root[data-look] #familyHome #homeHero{padding-top:74px}
+:root[data-look] #familyHome #homeGreeting{font-weight:550;letter-spacing:-.04em}
+:root:is([data-look=cinematic],[data-look=neon]){--text:#fff;--bg:#14161e;--card:#252735;--on:#151725;color-scheme:dark}
+:root:is([data-look=aura],[data-look=bento],[data-look=paper],[data-look=japandi]){--text:#202035;--bg:#f4f4fa;--card:#fff;--on:white;color-scheme:light}
+:root[data-look=cinematic]{--tone:#ffe4ce;--card:#312a29b8}
+:root[data-look=cinematic] body:before,:root[data-look=aura] body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#090c1d66,#17121c5e 25%,#140d15ce 65%,#140d15e6),var(--family-photo,url(bergsee.jpg));background-position:center;background-size:cover}
+:root[data-look=cinematic] #familyHome #homeHero{padding-top:clamp(195px,36svh,440px);padding-bottom:18px}
+:root[data-look=cinematic] #homeHero #homeAvatars{position:absolute;top:52px;left:24px}
+:root[data-look=cinematic] #familyHome #homeDate{font-size:clamp(25px,6vw,42px);order:0;line-height:1.2;max-width:15ch;font-weight:400}
+:root[data-look=cinematic] #homeGreeting,:root[data-look=cinematic] #familyHome #weekStrip{display:none}
+:root[data-look=cinematic] :is(.homeAgenda,#familyNav,.homeTile,.panel){border:1px solid #ffffff47!important;background:linear-gradient(145deg,#ffffff32,#ffffff0d),#281f24a6!important}
+:root[data-look=cinematic] #authCard{--card:#23232b}
+:root[data-look=aura]{--tone:#5b37bc;--card:#ffffffad;--text:#251857}
+:root[data-look=aura] body:before{background:radial-gradient(ellipse at 74% 8%,#ffdec6,transparent 35%),radial-gradient(ellipse at 16% 56%,#efa6ef,transparent 49%),linear-gradient(150deg,#96a6ff,#e6e5ff 38%,#9ec9ff 70%,#ffe8ec)}
+:root[data-look=aura] :is(.panel,.homeAgenda,#familyNav,.homeTile,#weekStrip){border:1px solid #fffd!important;box-shadow:inset 0 2px 6px #fff9,0 10px 24px #4739c012}
+:root[data-look=bento]{--bg:#edf0f5;--text:#11131a;--tone:#ffdf4f;--on:#161613}
+:root[data-look=bento] #familyHome #homeHero{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:72px 0 46px;margin:0}
+:root[data-look=bento] #homeHero #homeAvatars{background:#ace0ff;display:grid;grid-template-columns:repeat(2,1fr);margin:0;padding:12px 4px;gap:6px;justify-items:center;align-self:stretch;border-radius:22px}
+:root[data-look=bento] #posterDate{background:#ffe366;border-radius:22px;padding:14px;font:800 18px/1.2 system-ui;letter-spacing:-.05em;height:100%}
+:root[data-look=bento] #familyHome .homeTile[data-go=tasks]{background:#c9f1d8!important}
+:root[data-look=bento] #familyHome .homeTile[data-go=shopping]{background:#ffcadd!important}
+:root[data-look=bento] .homeTile small{font-weight:800;font-size:15px}
+:root:is([data-look=bento],[data-look=japandi],[data-look=neon]) #posterDate{display:grid;align-content:center}
+#posterDate span:nth-child(2){font-size:clamp(56px,15vw,94px);line-height:1.05;letter-spacing:-.06em}
+:root:is([data-look=bento],[data-look=japandi],[data-look=neon]) :is(#homeDate,#homeGreeting){display:none}
+:root[data-look=neon]{--tone:#4af6ff;--bg:#03060a;--card:#0c1118}
+:root[data-look=neon] #homeHero:after{content:"";display:block!important;position:absolute;inset:20px 6% auto auto;width:230px;height:230px;border-radius:50%;border-right:3px solid cyan;filter:drop-shadow(0 0 8px cyan);z-index:-1;background:radial-gradient(ellipse at right,#12cffa33,transparent 65%)}
+:root[data-look=neon] #posterDate{font:300 25px/1.2 system-ui}
+:root[data-look=neon] .ev .bar2{background:#f176ff!important;box-shadow:0 0 10px #ed80ff}
+:root[data-look=neon] #familyNav button.active{box-shadow:0 0 14px #2ce3ff66}
+:root[data-look=japandi]{--tone:#62643a;--bg:#f8f3e8;--card:#faf6ed;--text:#322921}
+:root[data-look=japandi] #familyHome #homeHero{background:url(berge.svg) center/100% 100% no-repeat!important;border-radius:0}
+:root[data-look=japandi] #posterDate{font:30px/1.1 Georgia,serif;text-shadow:0 1px 5px #fff}
+:root[data-look=paper]{--tone:#724932;--bg:#fff9eb;--card:#fffbed;--text:#312619}
+:root[data-look=paper] body{background:repeating-linear-gradient(transparent 0 27px,#ac9d792e 27px 28px)}
+:root[data-look=paper] #familyHome #homeHero{padding-left:42px;background:linear-gradient(90deg,transparent 28px,#e6a698 29px,transparent 30px)!important}
+:root[data-look=paper] #familyHome #homeHero:before{content:"";display:block;position:absolute;inset:50px auto 0 3px;width:20px;background:radial-gradient(ellipse 10px 4px at 6px 15px,#bc863e 45%,#634321 70%,transparent 80%) 0 0/20px 40px}
+:root[data-look=paper] #familyHome #homeDate{order:1;font:italic 20px Georgia,serif;background:linear-gradient(transparent 40%,#ffe784 40%);transform:rotate(-2deg);margin:5px 0}
+:root[data-look=paper] #familyHome #homeGreeting{font:italic 32px Georgia,serif}
+:root:is([data-look=japandi],[data-look=paper]) :is(h1,h2,.ev b,.homeTile strong,.appIdentity strong){font-family:Georgia,serif}
+:root:is([data-look=japandi],[data-look=paper]) #familyHome :is(.homeAgenda,.homeTile){background:transparent!important;border-radius:0;box-shadow:none;border-width:0 0 1px!important;backdrop-filter:none}
+@media(min-width:681px){:root[data-look] #familyHome #homeHero{padding-top:90px}:root[data-look=cinematic] #familyHome #homeHero{padding-top:32vh}}
+:root[data-look] .wrap[data-page=home]:has(#homeHero) .appHeader{color:var(--text)}
+:root[data-look] .wrap[data-page=home]:has(#homeHero) #modernSettings{color:var(--text)!important;background:var(--card)!important}
+:root[data-look] #familyHome #homeNewEvent{background:var(--tone)!important;color:var(--on,#fff)!important}
+:root[data-look] #familyHome #homeNewTask{background:var(--ui-soft)!important;color:var(--text)!important}
+:root[data-look=neon] #familyHome #homeHero:after{clip-path:none;opacity:1}
+:root[data-look] #familyHome .homeTile small{color:var(--muted)!important}
+:root[data-look] #familyHome .homeSectionTitle button{color:var(--text)!important}
+:root[data-look] #familyHome .homeAppearance{display:none}
+:root[data-look=cinematic] #familyHome .homeAppearance{display:flex}
+:root[data-look=cinematic] #familyHome .homeAppearance option{background:#242029}
+:root[data-look] .wrap[data-page=home] #familyHome #homeAvatars .homeAvatar{color:var(--text)}
+:root[data-look] #familyNav :is([data-page=tasks],[data-page=shopping]),#familyNav #quickCreate,#familyNav #chooseList{display:none}
+:root[data-look] #familyNav :is(#quickCreate,#chooseList){display:flex}
+:root[data-look] #familyNav #quickCreate{background:var(--tone)!important;color:var(--on,#fff)!important;border-radius:50%;font:26px/1 system-ui;flex:0 0 46px;min-height:46px;height:46px;align-self:center}
+:root[data-look] .wrap:is([data-page=tasks],[data-page=shopping]) #familyNav #chooseList{background:var(--ui-soft)!important}
+#actionSheet{width:min(94vw,480px);margin:auto auto max(16px,env(safe-area-inset-bottom));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(30px);padding:24px}
+#actionSheet::backdrop{background:#0b0a1a66;backdrop-filter:blur(5px)}
+#actionSheet button{width:100%;display:block;text-align:left;background:none;color:inherit;padding:15px 0;border:0;border-top:1px solid var(--line)}
+#actionSheet button:not(:last-child):after{content:"›";float:right}
+#actionSheet button:last-child{text-align:center}
+:root[data-look] #familyNav button{min-width:0}
+:root[data-look] #familyHome #homeHero{overflow-wrap:anywhere}
+:root[data-look=bento] #familyHome #homeHero{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Each layout follows its own reading order in the DOM, including keyboard focus. */
+@font-face{font-family:Caveat;src:url(Caveat.ttf) format("truetype");font-weight:400 700;font-display:swap}
+html[data-look]{scroll-padding-bottom:110px}
+html[data-look] :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#lookChoices button:focus-visible{box-shadow:0 0 0 5px var(--card),0 0 0 8px var(--text)}
+html[data-look] #familyHome #weekStrip{margin:14px 0}
+html[data-look] #familyHome #homeHero{padding-bottom:14px}
+html[data-look] #familyHome .homeSectionTitle{margin-top:12px}
+html[data-look] #familyHome .homeAgenda .t{min-width:0;overflow-wrap:anywhere}
+
+/* Cinematic: the two agenda sections share one glass surface. */
+html[data-look=cinematic] #familyHome #homeHero{padding-top:clamp(200px,38svh,440px)}
+html[data-look=cinematic] #familyHome #homeDate{font-size:clamp(32px,8vw,48px);letter-spacing:-.05em;max-width:14ch;line-height:1.04}
+html[data-look=cinematic] #familyHome :is(.homeSectionTitle,.homeAgenda){
+ background:linear-gradient(100deg,#ffffff22,#ffffff08),#20181eb3!important;
+ backdrop-filter:blur(24px);border:1px solid #fff4!important;
+ border-block-width:0!important;border-radius:0;margin:0;padding:4px 18px;box-shadow:none
+}
+html[data-look=cinematic] #familyHome #homeHero+div{border-radius:26px 26px 0 0;border-top-width:1px!important;padding-top:13px}
+html[data-look=cinematic] #familyHome #homeUpcoming{border-radius:0 0 26px 26px;border-bottom-width:1px!important;padding-bottom:12px}
+html[data-look=cinematic] #familyHome #homeAgenda{border-bottom-width:1px!important}
+html[data-look=cinematic] #familyHome .homeSectionTitle button{color:#ffead1!important}
+html[data-look=cinematic] #familyHome .ev .bar2{border-radius:8px;width:2px;min-width:2px}
+html[data-look=cinematic] #familyHome .upcomingDate{background:transparent;color:#fff;font-size:14px}
+html[data-look=cinematic] #familyHome #weekStrip{display:grid}
+html[data-look=cinematic] #familyHome .ev small{color:#fff!important}
+html[data-look=cinematic] :is(#familyNav,.panel,#monthView){border-radius:28px}
+
+/* Aura: centered glass and soft colored orbits. */
+html[data-look=aura] #familyHome #homeHero{align-items:center;text-align:center;padding-top:84px}
+html[data-look=aura] #familyHome #homeGreeting{font-size:clamp(32px,9vw,50px);font-weight:380}
+html[data-look=aura] #familyHome #homeAvatars{gap:0;justify-content:center}
+html[data-look=aura] #familyHome #homeAvatars .homeAvatar{margin-inline:2px}
+html[data-look=aura] #familyHome #weekStrip{background:#ffffff4d!important;border-radius:50px;margin:6px 0 18px}
+html[data-look=aura] #weekStrip button{border-radius:32px}
+html[data-look=aura] #familyHome .homeAgenda{border-radius:30px;padding:12px 20px}
+html[data-look=aura] #familyHome .ev .bar2{width:12px;height:12px;min-width:12px;border-radius:50%;align-self:center;order:-1}
+html[data-look=aura] #familyHome .homeQuick .homeTile{display:flex;align-items:center;text-align:center;border-radius:26px;padding:15px;gap:4px}
+html[data-look=aura] :is(#familyNav,.familyItem,.btn,.bar button){border-radius:36px}
+
+/* Bento: daily counters, family and agenda as a grid. */
+html[data-look=bento] #familyHome #homeHero{padding-bottom:0}
+html[data-look=bento] #familyHome .homeQuick{margin-top:10px;gap:10px}
+html[data-look=bento] #familyHome .homeQuick .homeTile{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;padding:14px;min-height:96px;gap:6px;border:0}
+html[data-look=bento] #familyHome .homeQuick .homeTile strong{font-size:15px;margin:0;letter-spacing:-.04em}
+html[data-look=bento] #familyHome .homeQuick .tileIcon{grid-area:1/2;width:22px;height:22px;background:transparent;color:inherit}
+html[data-look=bento] #familyHome .homeQuick .homeTile small{grid-column:1/-1;color:inherit!important;font-size:14px}
+html[data-look=bento] #familyHome :is(#homeTasksCount,#homeShoppingCount){font-size:22px;font-weight:840;letter-spacing:-.04em}
+html[data-look=bento] #familyHome .homeTile[data-go=calendar]{background:#e2d9ff!important}
+html[data-look=bento] #familyHome .homeTile[data-go=more]{background:#ffdfb8!important}
+html[data-look=bento] :is(.sectionHead h2,.homeSectionTitle h2,#familyHome .t b,.bar b){font-weight:850;letter-spacing:-.04em}
+html[data-look=bento] .familyItem{border-left:6px solid var(--tone)!important}
+
+/* Paper: ruled notebook page and handwritten headings. */
+html[data-look=paper] body{background:linear-gradient(90deg,transparent 23px,#e6a698 24px,transparent 25px),repeating-linear-gradient(transparent 0 29px,#8d79502e 29px 30px)}
+html[data-look=paper] #familyHome{padding-left:17px}
+html[data-look=paper] #familyHome #homeHero{background:none!important;padding-left:22px}
+html[data-look=paper] #familyHome #homeHero:before{display:none}
+html[data-look=paper] .wrap[data-page=home]:before{content:"";position:absolute;inset:64px auto 0 0;width:19px;background:radial-gradient(ellipse 12px 5px at 5px 15px,#e9c57b 35%,#634321 63%,transparent 80%) 0 0/19px 60px}
+html[data-look=paper] #familyHome #homeGreeting{font:600 clamp(38px,10vw,50px)/1 Caveat,cursive;transform:rotate(-3deg)}
+html[data-look=paper] #familyHome #homeDate{font:500 25px/1.1 Caveat,cursive;order:0}
+html[data-look=paper] :is(.sectionHead h2,.homeSectionTitle h2,.bar b,#actionSheet h2){font:650 29px/1.15 Caveat,cursive}
+html[data-look=paper] #familyHome .homeAgenda{padding:0 4px;margin:0;border-bottom:1px solid #776643!important}
+html[data-look=paper] #familyHome .t b{font-size:18px;font-weight:500}
+html[data-look=paper] #familyHome .ev .bar2{align-self:center;height:16px;width:16px;border:2px solid #746744;border-radius:3px;background:transparent!important;transform:rotate(5deg)}
+html[data-look=paper] #familyHome .upcomingDate{font:600 19px Caveat,cursive;background:#ffed9e;color:#362a17}
+html[data-look=paper] :is(#familyNav,#monthView,.panel,.familyItem){border-radius:4px;box-shadow:2px 3px 0 #5e492c24}
+html[data-look=paper] #familyNav button.active{background:#ffe27d!important;color:#322514!important;border-radius:2px;transform:rotate(-2deg)}
+
+/* Linear shortcuts for the quieter and timeline layouts. */
+html:is([data-look=paper],[data-look=japandi],[data-look=neon]) #familyHome .homeQuick{display:block}
+html:is([data-look=paper],[data-look=japandi],[data-look=neon]) #familyHome .homeQuick .homeTile{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;padding:8px 0;min-height:54px;border:0;border-bottom:1px solid var(--line)!important;border-radius:0;background:transparent!important}
+html:is([data-look=paper],[data-look=japandi],[data-look=neon]) #familyHome .homeTile strong{font-size:16px;margin:0}
+html:is([data-look=paper],[data-look=japandi],[data-look=neon]) #familyHome .homeTile small{margin:0 0 0 auto;font-size:13px}
+html:is([data-look=paper],[data-look=japandi],[data-look=neon]) #familyHome .tileIcon{background:none;color:var(--tone);height:26px;width:26px}
+
+/* Neon: a continuous time axis and tabular digits. */
+html[data-look=neon] #familyHome #homeHero{padding-left:26px}
+html[data-look=neon] #posterDate span:nth-child(2){font-size:clamp(85px,24vw,128px);font-weight:800;line-height:.96}
+html[data-look=neon] #familyHome .homeSectionTitle h2{font:600 14px/2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:#6bfaff}
+html[data-look=neon] #familyHome .homeAgenda{border-radius:0;border:0;border-left:1px solid #bc61ee!important;margin-left:7px;padding:0 0 0 18px;background:transparent!important}
+html[data-look=neon] #familyHome .ev{position:relative}
+html[data-look=neon] #homeAgenda .ev .bar2{position:absolute;left:-24px;top:17px;width:11px;height:11px;border-radius:50%}
+html[data-look=neon] .scheduleTime{font-family:monospace;color:#86fcff}
+html[data-look=neon] :is(#familyNav,.familyItem,#monthView,.panel){border-radius:9px}
+html[data-look=neon] #weekStrip{text-transform:uppercase;font-family:monospace}
+html[data-look=neon] #familyHome .tileIcon{color:#64faff}
+
+/* Japandi: a landscape above an open typographic list. */
+html[data-look=japandi] #familyHome #homeHero{padding-bottom:28px;background-size:cover!important;background-position:center right!important}
+html[data-look=japandi] #familyHome #posterDate{font-size:24px}
+html[data-look=japandi] #familyHome #posterDate span:nth-child(2){font-size:100px}
+html[data-look=japandi] #familyHome .homeAgenda{padding:0 4px}
+html[data-look=japandi] #familyHome .homeSectionTitle h2{font:400 25px Georgia,serif}
+html[data-look=japandi] #familyHome .ev .t b{font:400 19px Georgia,serif}
+html[data-look=japandi] #familyHome .ev small{font:italic 15px/1.5 Georgia,serif}
+html[data-look=japandi] #familyHome .scheduleTime{font:400 18px Georgia,serif}
+html[data-look=japandi] :is(.panel,#monthView,.familyItem,#familyNav){border-radius:0;box-shadow:none}
+html[data-look=japandi] #familyNav button.active{border-radius:50px}
+@media(min-width:840px){html[data-look=paper] body{background:repeating-linear-gradient(transparent 0 29px,#8d79502e 29px 30px)}}
+:root[data-look=paper] #familyHome #homeGreeting{font:600 clamp(38px,10vw,50px)/1 Caveat,cursive}
+:root[data-look=paper] #familyHome #homeDate{font:500 25px/1.1 Caveat,cursive;order:0}
+:root[data-look=paper] #familyHome #homeAvatars{gap:10px}
+:root[data-look=bento] #familyHome #homeHero{padding-bottom:0}
+:root[data-look=bento] #familyHome #posterDate{padding:10px}
+:root[data-look=bento] #familyHome .homeQuick .homeTile{padding:10px}
+:root[data-look=japandi] #familyHome #homeHero{background-size:cover!important;background-position:75% center!important}
+#lookChoices [data-name=Paper]::before{font:650 34px/64px Caveat,cursive;transform:rotate(-2deg)}
+#lookChoices [data-name=Japandi]::before{font:400 36px/64px Georgia,serif}
+#lookChoices [data-name=Bento]::before{font-weight:900;letter-spacing:-.08em}
+#lookChoices [data-name=Aura]::before{text-align:center;padding:0;font-weight:350}
+#lookChoices [data-name=Neon]::before{font:700 30px/64px monospace;letter-spacing:-.06em}
+#lookChoices [data-name=Cinematic]::before{font-weight:300;font-size:32px}
+@media(max-width:365px){
+ :root[data-look=bento] #familyHome .homeQuick .homeTile strong{font-size:13px}
+ :root[data-look=bento] #familyHome #posterDate{font-size:16px}
+ :root[data-look=paper] #familyHome .homeSectionTitle h2{font-size:22px}
+ :root[data-look=paper] #familyHome .homeAgenda .ev{gap:7px}
+}

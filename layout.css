@@ -1,0 +1,83 @@
+/* Abendlandschaft und Wochenübersicht */
+#homeHero[data-scene="sunset"]{background:#463c74 url(abend.svg) center/100% 100% no-repeat;color:#fff;border:0;box-shadow:0 12px 30px #47337923}
+#homeHero[data-scene="sunset"] .heroBrand,#homeHero[data-scene="sunset"] p{color:white;opacity:.95}
+#homeHero[data-scene="sunset"] .homeAvatars{border:0;display:flex;justify-content:flex-start;position:static;padding:0;gap:14px;margin:26px 0 0}
+#homeHero[data-scene="sunset"] p{margin:0}
+#homeHero[data-scene="sunset"] .homeAvatar{color:white;text-shadow:0 1px 4px #221f47}
+#homeHero[data-scene="sunset"] .portrait{border:2px solid #ffffffcf;box-shadow:0 3px 12px #23133833}
+#weekStrip{margin:16px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--card);border:1px solid var(--line);border-radius:21px;padding:7px;box-shadow:0 6px 25px #29345606}
+#weekStrip button{display:grid;justify-items:center;align-content:center;gap:2px;padding:7px 0 3px;border:0;border-radius:15px;background:transparent;color:var(--text);min-width:0}
+#weekStrip small{color:var(--muted);font-size:12px;font-weight:600}
+#weekStrip strong{font-size:17px}
+#weekStrip span{height:10px;font-size:13px;letter-spacing:1px;line-height:7px;color:var(--ui-accent)}
+#weekStrip button:not([aria-current]):hover{background:var(--ui-soft)}
+#weekStrip [aria-current=date]{background:linear-gradient(145deg,#8854dd,#5e36b8);color:white;box-shadow:0 4px 10px #643fba33}
+#weekStrip [aria-current] :is(small,span){color:inherit}
+#authScreen{overflow:auto;align-items:safe center;background:radial-gradient(ellipse at 50% 12%,var(--ui-soft),var(--bg) 78%)}
+#authCard:before{content:"";display:block;height:125px;background:url(abend.svg) center/100% 100%;margin:-32px -32px 0;border-radius:27px 27px 0 0}
+#authCard .authMark{position:relative;margin:-27px 0 14px;box-shadow:0 0 0 4px var(--card)}
+@media(max-width:600px){
+ #homeHero[data-scene="sunset"]{background-size:cover;background-position:68% 50%;background-image:linear-gradient(90deg,#21164170,transparent),url(abend.svg)}
+ #homeHero[data-scene="sunset"] h2{max-width:79%;font-size:clamp(23px,6.6vw,32px);overflow-wrap:anywhere}
+ #homeHero[data-scene="sunset"] .homeAvatars{gap:9px}
+ #homeHero[data-scene="sunset"] .portrait{width:40px;height:40px}
+ #weekStrip{padding:5px;gap:1px;margin-top:12px}
+ .homeQuick .homeTile{padding:12px;min-height:84px;display:grid;grid-template-columns:34px 1fr;gap:0 8px;align-content:center;text-align:left}
+ .homeQuick .tileIcon{width:34px;height:34px;grid-row:span 2}
+ .homeQuick .homeTile strong,.homeQuick .homeTile small{margin:0;overflow-wrap:anywhere}
+ .homeQuick .homeTile strong{font-size:13px}
+}
+@media(max-width:370px){#authCard:before{margin:-26px -26px 0}.homeQuick .homeTile{display:flex}}
+:root[data-theme="dark"] #modernSettings,:root[data-theme="dark"] .homeQuick .homeTile,:root[data-theme="dark"] #authCard,:root[data-theme="dark"] #monthView,:root[data-theme="dark"] .homeAgenda{background-color:#1e242d!important;color:#edf1f7!important}
+:root[data-theme="dark"] .homeActions .btn.sec,:root[data-theme="dark"] #familyNav button.active,:root[data-theme="dark"] #registerBtn{background:#352c4c!important;color:#dfcfff!important}
+:root[data-theme="dark"] .homeSectionTitle button{color:#d5bbff}
+:root[data-theme="dark"] .homeQuick .homeTile small{color:#b5c2d4}
+
+/* A shared visual header and a raised week rail */
+.wrap[data-page="home"]{position:relative;--ink:color-mix(in srgb,var(--accent) 43%,#122036);--wash:color-mix(in srgb,var(--accent) 11%,var(--card))}
+.wrap[data-page="home"] .appHeader{position:absolute;inset:34px 44px auto;z-index:2;margin:0}
+.wrap[data-page="home"] .appIdentity small,#familyHome .heroBrand{display:none}
+.wrap[data-page="home"] .appIdentity strong{font-size:16px;letter-spacing:-.03em}
+.wrap[data-page="home"] .appMark{background:transparent;color:inherit;width:22px}
+.wrap[data-page="home"]:has(#homeHero:is([data-scene=sunset],[style*="url("])) .appHeader{color:white}
+.wrap[data-page="home"]:has(#homeHero:is([data-scene=sunset],[style*="url("])) #modernSettings{color:white!important;background:#ffffff21!important;border:1px solid #ffffff50;backdrop-filter:blur(14px)}
+#familyHome #homeHero{padding:80px 26px 52px;border-radius:28px;display:flex;flex-direction:column;align-items:flex-start}
+#familyHome #homeHero:is([data-scene=sunset],[style*="url("])::before{display:block;position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(180deg,#100f304d,transparent 58%),linear-gradient(95deg,#13152e55,transparent 85%)}
+#familyHome #homeDate{order:-1;opacity:.92;font-size:13px;font-weight:500;margin:0}
+#familyHome #homeGreeting{font-size:clamp(25px,7vw,37px);letter-spacing:-.05em;max-width:100%;margin:4px 0 0;overflow-wrap:anywhere}
+#familyHome #homeAvatars{position:static;display:flex;justify-content:start;padding:0;gap:12px;border:0;margin:16px 0 0;max-width:100%;flex-wrap:wrap}
+#familyHome .homeAvatar .portrait{width:37px;height:37px;border:2px solid #fff;margin-bottom:3px;box-shadow:0 2px 8px #11173424}
+#familyHome .homeAvatar{font-size:11px;min-width:37px}
+#familyHome #weekStrip{position:relative;margin:-32px 16px 0;border:none;box-shadow:0 8px 26px #14233a12;border-radius:20px;padding:7px}
+#familyHome #weekStrip [aria-current=date]{background:var(--ink);box-shadow:none}
+#familyHome #weekStrip button{border-radius:14px}
+#familyHome .homeSectionTitle{margin:16px 2px 6px}
+#familyHome .homeSectionTitle h2{font-size:21px}
+#homeAgenda .scheduleTime{min-width:51px;font-size:16px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-weight:750;line-height:1.45}
+#homeAgenda .scheduleTime small{display:block;font-weight:500;font-size:13px}
+#homeAgenda .ev{align-items:center;gap:12px;padding:12px 0}
+#homeAgenda .ev .bar2{align-self:stretch;width:3px;min-width:3px}
+#homeAgenda .ev .t b{font-size:16px;letter-spacing:-.025em}
+#homeAgenda .ev .t{line-height:1.4;overflow-wrap:anywhere}
+#homeAgenda{box-shadow:0 5px 16px #17314b06;border-radius:19px}
+#familyHome .homeActions{margin-top:12px}
+#familyHome .homeActions button{border-radius:15px;min-height:46px;font-weight:650}
+:root:not([data-theme=dark]) #familyHome #homeNewEvent{background:var(--ink)!important;color:white;box-shadow:none}
+:root:not([data-theme=dark]) #familyHome #homeNewTask{background:var(--wash)!important;color:var(--ink)!important;border:0}
+:root:not([data-theme=dark]) #familyHome :is(.homeSectionTitle button,.homeTile[data-go=tasks] .tileIcon){color:var(--ink)}
+:root:not([data-theme=dark]) #familyNav button.active{background:color-mix(in srgb,var(--accent) 12%,white);color:color-mix(in srgb,var(--accent) 48%,#142234)}
+#familyNav button{min-height:50px;padding:4px 0;gap:3px;border-radius:14px}
+#familyNav{border-radius:20px;padding:5px;gap:1px;box-shadow:0 5px 28px #1423381c}
+@media(max-width:680px){
+ .wrap[data-page="home"]{padding-top:0}
+ .wrap[data-page="home"] .appHeader{inset:12px 20px auto}
+ #familyHome #homeHero{margin:0 -16px;border-radius:0 0 28px 28px;padding:72px 22px 48px}
+ #familyHome #weekStrip{margin:-32px 0 0;padding:5px}
+ #familyHome .homeQuick{gap:9px;margin-top:12px}
+ #familyHome .homeTile{border-radius:16px}
+}
+@media(max-width:370px){
+ #familyHome #homeHero{margin-inline:-12px}
+ #familyHome .homeActions{grid-template-columns:1fr 1fr}
+ #familyHome .homeActions button{font-size:11px;gap:4px}
+}

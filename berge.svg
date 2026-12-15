@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMaxYMid slice">
+<defs>
+<linearGradient id="fog" x2="0" y2="1"><stop stop-color="#657661"/><stop offset="1" stop-color="#f8f3e8"/></linearGradient>
+<filter id="wash"><feTurbulence baseFrequency=".025" numOctaves="3" result="cloud"/><feDisplacementMap in="SourceGraphic" in2="cloud" scale="17"/></filter>
+</defs>
+<path fill="#f8f3e8" d="M0 0h640v360H0z"/>
+<circle cx="542" cy="82" r="44" fill="#d9784d"/>
+<g fill="url(#fog)" filter="url(#wash)">
+<path opacity=".33" d="M100 260l166-87 55 18 98-71 73 37 160-89v218Z"/>
+<path opacity=".54" d="M190 309l195-108 32 7 125-68 100-24v203Z"/>
+<path opacity=".82" d="M281 360l153-122 27 9 80-47 107-57v217Z"/>
+<path d="M393 360l164-115 93-20v135Z"/>
+</g></svg>

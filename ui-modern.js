@@ -2,6 +2,7 @@
 (function(){
  'use strict';
  var paths={
+  vacation:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h1m6 0h1m-8 3h1"/>',
   home:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
   tasks:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/>',
@@ -30,7 +31,7 @@
   });
  }
  function init(){
-  var names={home:'home',calendar:'calendar',tasks:'tasks',shopping:'shopping',more:'more'};
+  var names={vacation:'vacation',home:'home',calendar:'calendar',tasks:'tasks',shopping:'shopping',more:'more'};
   Object.keys(names).forEach(function(page){put('#familyNav [data-page="'+page+'"] .navIcon',names[page]);});
   put('.appMark','calendar');put('#modernSettings','settings');put('.authMark','calendar');
   put('#familyTasks .sectionHead>span','tasks');put('#familyShopping .sectionHead>span','shopping');put('#familyMore .sectionHead>span','settings');
@@ -51,3 +52,27 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
+
+window.drawFamilyWeek=function(now){
+ const strip=document.getElementById('weekStrip');
+ const monday=now.getDate()-(now.getDay()+6)%7;
+ const days=Array.from({length:7},(_,i)=>new Date(now.getFullYear(),now.getMonth(),monday+i,12));
+ const key=iso(now)+'|'+days.map(d=>evs(iso(d)).length).join(',');
+ if(strip.dataset.key===key)return;
+ strip.dataset.key=key;
+ strip.replaceChildren(...days.map(d=>{
+   const b=document.createElement('button'),dateKey=iso(d),count=evs(dateKey).length;
+   b.type='button';
+   b.setAttribute('aria-label',d.toLocaleDateString('de-DE',{dateStyle:'full'})+', '+count+(count===1?' Termin':' Termine'));
+   if(dateKey===iso(now))b.setAttribute('aria-current','date');
+   b.innerHTML='<small>'+['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+'</small><strong>'+d.getDate()+'</strong><span>'+ '•'.repeat(Math.min(3,count))+'</span>';
+   b.onclick=()=>{
+     sel=dateKey;view=new Date(d.getFullYear(),d.getMonth(),1);mode='month';
+     familySwitch('calendar');
+     document.querySelector('#grid .day.sel')?.focus({preventScroll:true});
+     document.getElementById('dayPanel').scrollIntoView({block:'nearest'});
+   };
+   return b;
+ }));
+};
+window.drawFamilyWeek(new Date());

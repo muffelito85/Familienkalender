@@ -219,7 +219,7 @@ async function sendToUser(sb: any, userId: string, payload: object) {
       await webpush.sendNotification({
         endpoint: sub.endpoint,
         keys: { p256dh: sub.p256dh, auth: sub.auth_key },
-      }, JSON.stringify(payload), { TTL: 3600 });
+      }, JSON.stringify(payload), { TTL: 3600, urgency: 'high' });
       delivered++;
     } catch (e) {
       const status = Number((e as any)?.statusCode || 0);
@@ -233,7 +233,43 @@ async function sendToUser(sb: any, userId: string, payload: object) {
   return { delivered, failures };
 }
 
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-device-test',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+// User-initiated test can only address the caller's registered browser.
+// It never accepts a recipient, custom message, or scheduler mode.
+async function deviceTest(req: Request) {
+  const reply=(status:number)=>Response.json({ok:status===200},{status,headers:cors});
+  try {
+    const sb=createClient(required('SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'),{
+      auth:{persistSession:false,autoRefreshToken:false},
+    });
+    const bearer=req.headers.get('authorization')?.match(/^Bearer (.+)$/i);
+    if(!bearer)return reply(401);
+    const auth=await sb.auth.getUser(bearer[1]);
+    const id=auth.data.user?.id;
+    if(auth.error||!id)return reply(401);
+    const membership=await sb.from('family_members').select('role').eq('family_id',FAMILY_ID).eq('user_id',id);
+    if(membership.error||!membership.data?.length)return reply(403);
+    const {endpoint}=await req.json();
+    if(typeof endpoint!=='string'||!endpoint.startsWith('https://')||endpoint.length>4096)return reply(400);
+    const subscription=await sb.from('push_subscriptions').select('endpoint,p256dh,auth_key').eq('user_id',id).eq('endpoint',endpoint);
+    const sub=subscription.data?.[0];
+    if(subscription.error||!sub)return reply(404);
+    configurePush();
+    await webpush.sendNotification({endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_key}},
+      JSON.stringify({title:'Familienkalender',body:'Test erfolgreich · Dieses Gerät empfängt Push-Nachrichten.',tag:'familienkalender-test'}),
+      {TTL:120,urgency:'high'});
+    return reply(200);
+  } catch {return reply(502);}
+}
+
 Deno.serve(async (req) => {
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(req.method==='POST' && req.headers.get('x-device-test')==='1')return deviceTest(req);
   if (req.method !== 'POST') return Response.json({ error: 'Method not allowed' }, { status: 405 });
   const legacySecret = Deno.env.get('REMINDER_CRON_SECRET');
   const legacyAuthorized = !!legacySecret && req.headers.get('Authorization') === `Bearer ${legacySecret}`;
@@ -294,8 +330,20 @@ Deno.serve(async (req) => {
     configurePush();
     let sent = 0, skipped = 0, failed = 0, lateSent = 0, maxDelaySeconds = 0;
     for (const { c, userId, due: quietAdjusted } of due) {
+      let deliveryKey = c.key;
+      if (c.type === 'event') {
+        // Preserve legacy keys for unchanged reminders. A changed scheduled instant
+        // needs a distinct key so editing the event time does not suppress its push.
+        const prior = await sb.from('notification_deliveries').select('scheduled_for')
+          .eq('user_id', userId).eq('notification_key', c.key);
+        if (prior.error) throw new Error(`delivery lookup: ${prior.error.message}`);
+        const previous = prior.data?.[0]?.scheduled_for;
+        if (previous && Date.parse(previous) !== c.scheduled.getTime()) {
+          deliveryKey = `${c.key}:at:${c.scheduled.toISOString()}`;
+        }
+      }
       const { data: claimed, error: claimError } = await sb.rpc('claim_notification_delivery', {
-        p_user_id: userId, p_notification_key: c.key, p_notification_type: c.type,
+        p_user_id: userId, p_notification_key: deliveryKey, p_notification_type: c.type,
         p_source_id: c.sourceId, p_scheduled_for: c.scheduled.toISOString(),
       });
       if (claimError) throw new Error(`claim_notification_delivery: ${claimError.message}`);
@@ -303,20 +351,20 @@ Deno.serve(async (req) => {
       try {
         const attemptedAt = new Date();
         await sendToUser(sb, userId, {
-          title: c.title, body: c.body, url: './', tag: c.key,
+          title: c.title, body: c.body, url: './', tag: deliveryKey,
         });
         const acceptedAt = new Date();
         const delaySeconds = Math.max(0, Math.round((acceptedAt.getTime() - c.scheduled.getTime()) / 1000));
         maxDelaySeconds = Math.max(maxDelaySeconds, delaySeconds);
         if (delaySeconds > 90) lateSent++;
-        console.info(JSON.stringify({ event: 'reminder_provider_accepted', notification_key: c.key,
+        console.info(JSON.stringify({ event: 'reminder_provider_accepted', notification_key: deliveryKey,
           scheduled_for: c.scheduled.toISOString(), quiet_adjusted_for: quietAdjusted.toISOString(),
           attempted_at: attemptedAt.toISOString(), provider_accepted_at: acceptedAt.toISOString(),
           seconds_after_scheduled: delaySeconds,
           seconds_after_quiet_adjusted: Math.max(0, Math.round((acceptedAt.getTime() - quietAdjusted.getTime()) / 1000)) }));
         const { error } = await sb.from('notification_deliveries').update({
           status: 'sent', sent_at: acceptedAt.toISOString(), last_error: null,
-        }).eq('user_id', userId).eq('notification_key', c.key).eq('status', 'processing');
+        }).eq('user_id', userId).eq('notification_key', deliveryKey).eq('status', 'processing');
         if (error) throw new Error(`delivery update: ${error.message}`);
         sent++;
       } catch (e) {
@@ -324,7 +372,7 @@ Deno.serve(async (req) => {
         console.error('Reminder delivery failed:', c.type, c.sourceId, userId, message);
         await sb.from('notification_deliveries').update({
           status: 'failed', last_error: message,
-        }).eq('user_id', userId).eq('notification_key', c.key).eq('status', 'processing');
+        }).eq('user_id', userId).eq('notification_key', deliveryKey).eq('status', 'processing');
         failed++;
       }
     }

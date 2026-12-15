@@ -46,4 +46,18 @@ Unter Windows `mkdir www` und Dateien per Explorer nach `www` kopieren. In Andro
 Die alten Termine liegen nur im `localStorage` des ursprünglichen Browsers und werden **nicht automatisch übernommen**. Vor der Umstellung Daten sichern; bei Bedarf ein separates einmaliges Importskript erstellen. Diese Version enthält bewusst keinen automatischen Import, um versehentliche Duplikate zu vermeiden.
 
 ## Grenzen
-Keine Push-Benachrichtigungen, kein Homescreen-Widget, keine vollständige Offline-Synchronisation. Die Anmeldung und Synchronisation müssen auf echten Geräten getestet werden. Android-Projekt wird erst durch `npm run android:add` erzeugt.
+Kein Homescreen-Widget, keine vollständige Offline-Synchronisation. Die Anmeldung und Synchronisation müssen auf echten Geräten getestet werden. Android-Projekt wird erst durch `npm run android:add` erzeugt.
+
+## Erscheinungsbild (Version 28)
+
+Unter Mehr → Erscheinungsbild direkt eine Ansicht wählen. Classic ist die Vorgabe. Die sechs zusätzlichen Designs besitzen eine eigene Farbpalette. Die bisherige Hell/Dunkel-Einstellung und Akzentfarbe gelten in Classic. Das Profil speichert die Auswahl mit Supabase Auth als user_metadata.familienkalender_design. Das Feld steuert ausschließlich die Darstellung. Eine Datenbankmigration ist dafür nicht erforderlich. Bei einem Fehler bleibt die Vorschau bis zum nächsten Laden sichtbar und es erscheint ein Hinweis.
+
+Cinematic übernimmt ein aktives eigenes Hintergrundfoto. Ohne Foto wird bergsee.jpg lokal geladen (Unsplash, https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200&q=83). Die Landschaft für Japandi liegt in berge.svg. Die neuen Ansichten bündeln Aufgaben und Einkauf unter Listen. Urlaub bleibt direkt erreichbar.
+
+Beim Veröffentlichen alle statischen Dateien einschließlich designs.js, designs.css, layout.css, abend.svg, berge.svg , bergsee.jpg, Caveat.ttf und Caveat-OFL.txt mitnehmen. Der Service Worker verwendet Cache-Version 28. Bestehende Familien- und Benachrichtigungsdaten bleiben unverändert.
+
+## Abwesenheiten und Push (Version 28)
+
+Die Migration 20261215071500_absence_types.sql folgt auf die Urlaubsplanung. Vorhandene Einträge bleiben regulärer Urlaub. Bei Überstundenfrei, Sonderurlaub, Freizeitausgleich, Krankheit und sonstigen freien Tagen ist der Abzug standardmäßig aus. Der Schalter im Formular entscheidet. Einträge ohne Abzug benötigen kein Jahreskonto. Art und Notiz sind für die Familie sichtbar.
+
+Die Funktion dynamic-api behält die Prüfung der signierten Zeitplanaufrufe und den Abgleich verschobener Termine bei. Der neue Gerätetest prüft den angemeldeten Benutzer, die Familienmitgliedschaft und dessen gespeichertes Geräteabo. Die Meldung über die Annahme durch den Push-Anbieter bestätigt noch keine Anzeige auf Android. Die Zustellung bei geschlossenem Kalender hängt auch von Browserrechten, Betriebssystem und Netzwerk ab.

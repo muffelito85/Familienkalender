@@ -9,3 +9,8 @@
 @media(max-width:500px){.vacationAccounts{grid-template-columns:1fr}.vacationAccount{padding:18px}.vacationColumns{grid-template-columns:1fr}.vacationToolbar .btn{font-size:12px}.vacationForm{padding:13px}.vacationWeek{gap:9px}#familyNav button{font-size:10px}#familyNav{padding-left:5px;padding-right:5px}.vacationButtons .btn{flex-basis:100%}}
 
 .vacationListContent{padding:0 16px 16px}.vacationListContent .vacationListHeader{margin-top:14px}.vacationEditor>summary #vacationListCount{font-weight:400;color:var(--muted)}
+.vacationListItem[data-kind=overtime]{--vacation-person:#087b84!important}
+.vacationListItem[data-kind=special]{--vacation-person:#9b63b1!important}
+.vacationListItem[data-kind=comp]{--vacation-person:#be761a!important}
+.vacationListItem[data-kind=sick]{--vacation-person:#be4855!important}
+.vacationListItem[data-kind=other]{--vacation-person:#737986!important}

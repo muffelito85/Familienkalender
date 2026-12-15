@@ -45,6 +45,24 @@
   }catch(e){if(user()===id)say('Push konnte nicht abgeglichen werden: '+e.message+' Bitte bei bestehender Internetverbindung erneut prüfen.');}
   finally{busy=false;enable.disabled=disable.disabled=false;}
  }
+ const test=document.getElementById('pushTest');
+ test?.addEventListener('click',async()=>{
+   if(busy||test.disabled)return;
+   const id=user();
+   if(!id||read(id)==='off'){say('Bitte Push zuerst aktivieren.');return;}
+   test.disabled=true;
+   try{
+     const reg=await registration(),sub=await reg.pushManager.getSubscription();
+     if(!sub||Notification.permission!=='granted'||!matching(sub)){say('Bitte Push zuerst aktivieren.');return;}
+     await save(sub,id);
+     if(user()!==id)return;
+     say('Test wird gesendet …');
+     const result=await window.sb.functions.invoke('dynamic-api',{headers:{'x-device-test':'1'},body:{endpoint:sub.endpoint}});
+     if(result.error||!result.data?.ok)throw Error();
+     if(user()===id)say('Vom Push-Dienst angenommen. Prüfe die Benachrichtigungen auf diesem Gerät.');
+   }catch{if(user()===id)say('Test fehlgeschlagen. Prüfe die Verbindung und aktiviere Push erneut.');}
+   finally{test.disabled=false;}
+ });
  enable.addEventListener('click',()=>sync(true));
  disable.addEventListener('click',async()=>{
   if(busy)return;

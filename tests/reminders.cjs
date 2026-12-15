@@ -6,16 +6,16 @@ function fixture(now='2026-11-13T10:00:00Z'){
  let handler;const pushes=[],claims=new Set(),writes=[];
  const db={events:[],tasks:[],anniversaries:[],notification_settings:[],push_subscriptions:[]};
  const NativeDate=Date;class Clock extends NativeDate{constructor(...a){super(...(a.length?a:[now]))}static now(){return new NativeDate(now).getTime()}}
- const client={from(table){let mode='read',payload,filters=[];const q={select(){return q},eq(k,v){filters.push([k,v]);return q},in(k,v){filters.push([k,v]);return q},range(){return q},update(p){mode='update';payload=p;return q},delete(){mode='delete';return q},then(resolve){if(mode!=='read')writes.push({table,mode,payload});const data=(db[table]||[]).filter(r=>filters.every(([k,v])=>Array.isArray(v)?v.includes(r[k]):r[k]===v));return Promise.resolve({data}).then(resolve)}};return q},async rpc(name,args){if(name==='verify_family_reminder_scheduler_request')return {data:['dry-run','run'].includes(args.p_mode)&&args.p_timestamp==='1794564000'&&args.p_signature==='scheduler-test-token'};if(name==='claim_notification_delivery'){if(claims.has(args.p_user_id+'|'+args.p_notification_key))return {data:false};claims.add(args.p_user_id+'|'+args.p_notification_key);return {data:true}}throw Error(name)}};
+ const client={auth:{getUser:async token=>({data:{user:token==="self"?{id:"me"}:null}})},from(table){let mode='read',payload,filters=[];const q={select(){return q},eq(k,v){filters.push([k,v]);return q},in(k,v){filters.push([k,v]);return q},range(){return q},update(p){mode='update';payload=p;return q},delete(){mode='delete';return q},then(resolve){if(mode!=='read')writes.push({table,mode,payload});const data=(db[table]||[]).filter(r=>filters.every(([k,v])=>Array.isArray(v)?v.includes(r[k]):r[k]===v));return Promise.resolve({data}).then(resolve)}};return q},async rpc(name,args){if(name==='verify_family_reminder_scheduler_request')return {data:['dry-run','run'].includes(args.p_mode)&&args.p_timestamp==='1794564000'&&args.p_signature==='scheduler-test-token'};if(name==='claim_notification_delivery'){if(claims.has(args.p_user_id+'|'+args.p_notification_key))return {data:false};claims.add(args.p_user_id+'|'+args.p_notification_key);return {data:true}}throw Error(name)}};
  const traces=[];const testConsole={info:m=>traces.push(JSON.parse(m)),error:console.error};
- const context=vm.createContext({Intl,Date:Clock,Set,Map,Response,console:testConsole,createClient:()=>client,webpush:{setVapidDetails(){},async sendNotification(sub,payload){pushes.push({recipient:sub.endpoint,payload:JSON.parse(payload)});}},Deno:{env:{get:n=>n==='REMINDER_CRON_SECRET'?'legacy-test-token':'test-value'},serve:fn=>handler=fn}});
+ const context=vm.createContext({Intl,Date:Clock,Set,Map,Response,console:testConsole,createClient:()=>client,webpush:{setVapidDetails(){},async sendNotification(sub,payload,options){assert.equal(options.urgency,"high");pushes.push({recipient:sub.endpoint,payload:JSON.parse(payload)});}},Deno:{env:{get:n=>n==='REMINDER_CRON_SECRET'?'legacy-test-token':'test-value'},serve:fn=>handler=fn}});
  vm.runInContext(compiled,context);
  const run=s=>vm.runInContext(s,context);
  const people=JSON.parse(run('JSON.stringify(PEOPLE)'));
  db.notification_settings=Object.values(people).map(id=>({user_id:id,enabled:true,quiet_enabled:true,quiet_start:'22:00',quiet_end:'07:00',timezone:'Europe/Berlin'}));
  db.push_subscriptions=Object.values(people).map(id=>({id,user_id:id,endpoint:id,p256dh:'fake',auth_key:'fake'}));
  const request=(mode,token='scheduler-test-token',legacy=false)=>handler(new Request('https://example.invalid',{method:'POST',headers:{'Content-Type':'application/json',...(legacy?{Authorization:'Bearer '+token}:{'x-reminder-timestamp':'1794564000','x-reminder-signature':token})},body:JSON.stringify({mode})}));
- return {db,pushes,claims,writes,run,people,request,traces,setNow:v=>{now=v}};
+ return {handler,db,pushes,claims,writes,run,people,request,traces,setNow:v=>{now=v}};
 }
 async function regressionSuite(){
  const f=fixture();const p=f.people;
@@ -90,4 +90,19 @@ async function dualReminderSuite(){
  ]){assert.equal(dst.run(expression+'.toISOString()'),expected);check();}
  console.log('PASS: '+cases+' two-reminder scenarios, stable keys/slot swaps, legacy compatibility, no-time 09:00, repeats, private recipients, 137-minute catch-up retained and logged, quiet hours and DST transitions.');
 }
-(async()=>{await regressionSuite();await dualReminderSuite()})().catch(e=>{console.error(e);process.exitCode=1});
+async function deviceSuite(){
+ const f=fixture();
+ const request=(endpoint,token='self')=>f.handler(new Request('https://example.invalid',{method:'POST',headers:{Authorization:'Bearer '+token,'x-device-test':'1'},body:JSON.stringify({endpoint})}));
+ const endpoint='https://push.example/self';
+ assert.equal((await request(endpoint,'invalid')).status,401);
+ assert.equal((await request(endpoint)).status,403);
+ f.db.family_members=[{family_id:f.run('FAMILY_ID'),user_id:'me',role:'adult'}];
+ f.db.push_subscriptions=[{user_id:'me',endpoint},{user_id:'other',endpoint:'https://push.example/other'}];
+ assert.equal((await request('https://push.example/other')).status,404);
+ assert.equal(f.pushes.length,0);
+ assert.equal((await request(endpoint)).status,200);
+ assert.equal(f.pushes.length,1);
+ assert.equal(f.pushes[0].recipient,endpoint);
+ console.log('PASS: test push restricted to own registered device.');
+}
+(async()=>{await deviceSuite();await regressionSuite();await dualReminderSuite()})().catch(e=>{console.error(e);process.exitCode=1});
