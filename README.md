@@ -48,13 +48,15 @@ Die alten Termine liegen nur im `localStorage` des ursprünglichen Browsers und 
 ## Grenzen
 Kein Homescreen-Widget, keine vollständige Offline-Synchronisation. Die Anmeldung und Synchronisation müssen auf echten Geräten getestet werden. Android-Projekt wird erst durch `npm run android:add` erzeugt.
 
-## Erscheinungsbild (Version 28)
+## Erscheinungsbild (Version 29)
 
-Unter Mehr → Erscheinungsbild direkt eine Ansicht wählen. Classic ist die Vorgabe. Die sechs zusätzlichen Designs besitzen eine eigene Farbpalette. Die bisherige Hell/Dunkel-Einstellung und Akzentfarbe gelten in Classic. Das Profil speichert die Auswahl mit Supabase Auth als user_metadata.familienkalender_design. Das Feld steuert ausschließlich die Darstellung. Eine Datenbankmigration ist dafür nicht erforderlich. Bei einem Fehler bleibt die Vorschau bis zum nächsten Laden sichtbar und es erscheint ein Hinweis.
+Unter Mehr → Erscheinungsbild direkt eine Ansicht wählen. Classic ist die Vorgabe. Die sieben zusätzlichen Designs besitzen eine eigene Farbpalette. Die bisherige Hell/Dunkel-Einstellung und Akzentfarbe gelten in Classic. Das Profil speichert die Auswahl mit Supabase Auth als user_metadata.familienkalender_design. Das Feld steuert ausschließlich die Darstellung. Eine Datenbankmigration ist dafür nicht erforderlich. Bei einem Fehler bleibt die Vorschau bis zum nächsten Laden sichtbar und es erscheint ein Hinweis.
 
 Cinematic übernimmt ein aktives eigenes Hintergrundfoto. Ohne Foto wird bergsee.jpg lokal geladen (Unsplash, https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200&q=83). Die Landschaft für Japandi liegt in berge.svg. Die neuen Ansichten bündeln Aufgaben und Einkauf unter Listen. Urlaub bleibt direkt erreichbar.
 
-Beim Veröffentlichen alle statischen Dateien einschließlich designs.js, designs.css, layout.css, abend.svg, berge.svg , bergsee.jpg, Caveat.ttf und Caveat-OFL.txt mitnehmen. Der Service Worker verwendet Cache-Version 28. Bestehende Familien- und Benachrichtigungsdaten bleiben unverändert.
+Beim Veröffentlichen alle statischen Dateien einschließlich designs.js, designs.css, aurora.js, aurora.css, layout.css, abend.svg, berge.svg , bergsee.jpg, Caveat.ttf und Caveat-OFL.txt mitnehmen. Der Service Worker verwendet Cache-Version 29. Bestehende Familien- und Benachrichtigungsdaten bleiben unverändert.
+
+Aurora ist das achte Design (dunkelblaues Glas). aurora.css enthält das Design, die fließende Menümarkierung und die Startanimation, aurora.js die Bewegung dazu. Beides greift auf keine Daten zu. Die Markierung gilt in allen Designs. Die Startanimation läuft einmal je App-Start. Ist im Betriebssystem reduzierte Bewegung eingestellt, entfallen die Animationen.
 
 ## Abwesenheiten und Push (Version 28)
 

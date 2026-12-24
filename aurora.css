@@ -1,0 +1,54 @@
+/* Achtes Design „Aurora“ */
+[data-name=Aurora]{--sample:radial-gradient(circle at 25% 0,#7fb0ff,transparent 60%),linear-gradient(160deg,#3b6fd0,#142350 60%,#0a1022);--sample-text:#fff}
+:root[data-look=aurora]{--text:#fff;--bg:#15234a;--card:#ffffff17;--tone:#fff;--on:#12224d;--blue:#3b7bf2;color-scheme:dark}
+:root[data-look=aurora]{background:#0a1022}
+:root[data-look=aurora] body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(1.5px 1.5px at 18% 34%,#fff9,transparent),radial-gradient(1px 1px at 72% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 88% 58%,#fff7,transparent),radial-gradient(1px 1px at 38% 71%,#fff8,transparent),radial-gradient(1px 1px at 61% 86%,#fff6,transparent),radial-gradient(1px 1px at 8% 88%,#fff7,transparent),
+ radial-gradient(ellipse 90% 46% at 20% 0,#5d93ea,transparent),radial-gradient(ellipse 80% 50% at 100% 42%,#2b2f8f,transparent),radial-gradient(ellipse 70% 34% at 0 100%,#0f4a52,transparent),linear-gradient(#2c57ab,#13214b 48%,#090e1f)}
+:root[data-look=aurora] :is(.panel,.homeAgenda,.homeTile,#weekStrip,#monthView){border:1px solid #ffffff2b!important;background:linear-gradient(150deg,#ffffff2b,#ffffff0f 45%,#ffffff0a)!important;box-shadow:inset 0 1px 0 #ffffff3d,0 14px 34px #050a1f42!important;border-radius:26px}
+:root[data-look=aurora] :is(.familyItem,.btn,.vacationAccount,.vacationEditor,.taskComposer){border-radius:20px}
+:root[data-look=aurora] :is(.vacationAccount,.vacationEditor>summary,.vacationPreview){background:#ffffff12}
+:root[data-look=aurora] #familyHome #homeHero{padding-bottom:22px}
+:root[data-look=aurora] #familyHome #homeGreeting{font-size:clamp(32px,9vw,48px);font-weight:600}
+:root[data-look=aurora] #familyHome #weekStrip{margin:4px 0 20px}
+:root[data-look=aurora] #familyHome .homeAgenda{padding:8px 18px}
+:root[data-look=aurora] #familyHome .homeTile{border-radius:22px}
+:root[data-look=aurora] .homeTile .tileIcon{background:linear-gradient(160deg,#ffffff4a,#ffffff14)!important;color:#fff!important;border-radius:50%}
+:root[data-look=aurora] .homeSectionTitle button,:root[data-look=aurora] .homeAgenda small{color:#cbd8f7!important}
+:root[data-look=aurora] #actionSheet{background:#1b2d60;color:#fff}
+
+/* Menü: Markierung fließt zum angetippten Punkt */
+#familyNav button{position:relative;z-index:1;transition:color .25s}
+#navPill{position:absolute;z-index:0;top:5px;bottom:5px;border-radius:15px;background:var(--ui-soft);pointer-events:none}
+:root[data-look] #navPill{background:var(--tone)}
+html.flow #familyNav#familyNav button:is(.active,.here){background:transparent!important;box-shadow:none;transform:none}
+#navPill.go{transition:left var(--l) cubic-bezier(.3,1.25,.5,1),right var(--r) cubic-bezier(.3,1.25,.5,1)}
+:root[data-look=aura] #navPill,:root[data-look=japandi] #navPill{border-radius:36px}
+:root[data-look=paper] #navPill{background:#ffe27d;border-radius:2px}
+:root[data-look=neon] #navPill{border-radius:9px;box-shadow:0 0 14px #2ce3ff66}
+:root[data-look] #familyNav button.here{color:var(--on,#fff)!important}
+:root[data-look=paper] #familyNav button.here{color:#322514!important}
+#familyNav button:active .uiIcon{transform:scale(.82)}
+#familyNav .uiIcon{transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+
+/* Aurora: weiße Lasche, die in die Leiste übergeht */
+:root[data-look=aurora] #familyNav{overflow:hidden;border-radius:28px;padding:6px 8px 13px;background:linear-gradient(#35569fe0,#17264fee)!important;border:1px solid #ffffff3b!important;box-shadow:0 14px 34px #03081a80,inset 0 1px 0 #ffffff47!important}
+:root[data-look=aurora] #familyNav:after{content:"";position:absolute;inset:auto 0 0;height:8px;background:#fff}
+:root[data-look=aurora] #navPill{top:6px;bottom:0;border-radius:19px 19px 0 0;background:#fff}
+:root[data-look=aurora] #navPill:before,:root[data-look=aurora] #navPill:after{content:"";position:absolute;bottom:8px;width:14px;height:14px;right:100%;background:radial-gradient(circle at 0 0,transparent 13.5px,#fff 14px)}
+:root[data-look=aurora] #navPill:after{right:auto;left:100%;background:radial-gradient(circle at 100% 0,transparent 13.5px,#fff 14px)}
+:root[data-look=aurora] #familyNav #quickCreate{background:linear-gradient(#5a96ff,#2b63dc)!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff70,0 4px 12px #0a1c5080}
+:root[data-look=aurora] #familyNav button:focus-visible{outline:2px solid #9cc0ff;outline-offset:-3px}
+
+/* Start: Logo zeichnet sich, dann öffnet sich ein Kreis */
+@property --hole{syntax:'<length>';inherits:false;initial-value:0px}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-content:center;justify-items:center;gap:18px;color:#fff;font:600 21px/1.2 system-ui;letter-spacing:-.02em;background:radial-gradient(circle at 50% 42%,#3f74d6,#15264f 55%,#090e1f);-webkit-mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 1px));mask:radial-gradient(circle at 50% 46%,transparent var(--hole),#000 calc(var(--hole) + 1px));animation:open .85s 1.25s cubic-bezier(.65,0,.25,1) forwards}
+#splash svg{width:92px;height:92px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#splash path,#splash rect{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .75s .1s ease-out forwards}
+#splash .paw{fill:#ffb27a;stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .5s .65s cubic-bezier(.3,1.9,.5,1) forwards}
+#splash b{font-weight:600;opacity:0;animation:up .5s .5s ease-out forwards}
+@keyframes open{to{--hole:140vmax}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#navPill.go,#familyNav .uiIcon,#familyNav button{transition:none}#splash{display:none}}

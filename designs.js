@@ -1,6 +1,6 @@
 (()=>{
  const root=document.documentElement;
- const names=['Classic','Cinematic','Aura','Bento','Paper','Neon','Japandi'];
+ const names=['Classic','Cinematic','Aura','Bento','Paper','Neon','Japandi','Aurora'];
  const controls=$('lookChoices'),info=$('lookInfo');
  const current=()=>window.store&&window.sessionUser?.id;
  const key='familienkalender_design';
@@ -20,7 +20,7 @@
    L:[laterHeading,$('homeUpcoming')]
  };
  const layouts={Classic:'HWTAQL',Cinematic:'HTLAQW',Aura:'HWTQLA',
-   Bento:'HQTWAL',Paper:'HTLQWA',Neon:'HTWLAQ',Japandi:'HTQLWA'};
+   Bento:'HQTWAL',Paper:'HTLQWA',Neon:'HTWLAQ',Japandi:'HTQLWA',Aurora:'HWTQLA'};
  function arrange(name){
    const end=home.querySelector('.homeAppearance');
    for(const letter of layouts[name])for(const block of blocks[letter])home.insertBefore(block,end);

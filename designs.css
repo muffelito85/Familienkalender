@@ -211,3 +211,6 @@ html[data-look=japandi] #familyNav button.active{border-radius:50px}
  :root[data-look=paper] #familyHome .homeSectionTitle h2{font-size:22px}
  :root[data-look=paper] #familyHome .homeAgenda .ev{gap:7px}
 }
+
+/* Lesbare Schrift auf der Akzentfarbe, auch wenn diese hell ist */
+:root[data-look] :is(#calendarQuickAdd,.taskComposer>summary){color:var(--on,#fff)!important}
